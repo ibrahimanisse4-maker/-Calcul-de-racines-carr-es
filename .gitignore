@@ -1,0 +1,111 @@
+import random
+import math
+import time
+import matplotlib.pyplot as plt
+from Crypto.Util.number import getPrime
+
+
+def is_square(a, p):
+    return pow(a, (p - 1) // 2, p) == 1
+
+
+def square(p, a, b, c):
+    
+    a2 = (2 * a * b) % p
+    b2 = (b * b + a * a * c) % p
+    return a2, b2
+
+
+def multiply(p, a1, b1, a2, b2, c):
+    
+    a = (a1 * b2 + a2 * b1) % p
+    b = (b1 * b2 + a1 * a2 * c) % p
+    return a, b
+
+
+
+def fast_pow(p, a, b, c, e):
+    
+    A, B = 0, 1  # correspond à (0X + 1)
+    base_a, base_b = a, b
+    while e > 0:
+        if e % 2 == 1:
+            A, B = multiply(p, A, B, base_a, base_b, c)
+        base_a, base_b = square(p, base_a, base_b, c)
+        e //= 2
+    return A, B
+
+
+def temps_is_square(p, trials=100):
+    total_time = 0
+    for _ in range(trials):
+        a = random.randint(1, p - 1)
+        t0 = time.time()
+        _ = is_square(a, p)
+        total_time += (time.time() - t0)
+    return total_time / trials
+
+
+
+# tailles en bits
+
+bit_sizes = [20, 30, 40, 50, 60, 70, 80]
+ps = [getPrime(n) for n in bit_sizes]
+times = [temps_is_square(p) for p in ps]
+times = [t for t in times if t > 0]
+
+
+
+
+
+X = [math.log(math.log(p, 2), 2) for p in ps]  
+Y = [math.log(t, 2) for t in times]            
+
+#plt.plot(X, Y, 'bo')
+#plt.show()
+
+plt.plot([math.log(p, 2),2) for p in ps[5:]],
+         [math.log(t, 2) for t in times[5:]], 'bo')
+plt.show()
+
+plt.plot(
+    [math.log(p[5], 2), math.log(p[-1], 2)],
+    [math.log(times[5], 2), math.log(times[-1], 2)],
+    'r'
+)
+plt.show()
+
+plt.plot(X, Y, 'bo')
+plt.xlabel('log2(p)')
+plt.ylabel('log2(temps)')
+plt.show()
+
+
+
+
+
+def cipolla(a, p):
+    if a == 0:
+        return 0
+    while True:
+        u = random.randrange(p)
+        c = (u * u - a) % p
+        if c == 0:
+            return u
+        
+        elif  is_square(c, p)== true:
+            return cipolla(a, p)
+        else :
+    A, B = fast_pow(p, 1, u, c, (p + 1) // 2)
+    return B  
+
+
+
+
+
+
+
+
+
+
+    
